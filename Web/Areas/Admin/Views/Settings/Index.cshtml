@@ -1,0 +1,91 @@
+﻿@using Web.Areas.Admin.Models
+@model SystemSettingsViewModel
+@{
+    ViewData["Title"] = "System Configuration";
+}
+
+<div class="container-fluid">
+    <div class="mb-4">
+        <h2 class="fw-bold text-dark mb-0">System Settings</h2>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index" class="text-decoration-none">Admin</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Settings</li>
+            </ol>
+        </nav>
+    </div>
+
+    <div class="row">
+        <div class="col-xl-8 col-lg-10">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="card-title mb-0 fw-bold text-primary">
+                        <i class="fa-solid fa-sliders me-2"></i>Global Configurations
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-area="Admin"
+                          asp-controller="Settings"
+                          asp-action="Update"
+                          method="post"
+                          asp-formhelper="true">
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3 mb-md-0">
+                                <label asp-for="BookingDurationMinutes" class="form-label fw-semibold"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fa-regular fa-clock text-muted"></i></span>
+                                    <input asp-for="BookingDurationMinutes" class="form-control" placeholder="e.g. 30" />
+                                    <span class="input-group-text">minutes</span>
+                                </div>
+                                <span asp-validation-for="BookingDurationMinutes" class="text-danger small"></span>
+                                <div class="form-text small">Default time allocated for a customer booking.</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="MerchantEditPeriodHours" class="form-label fw-semibold"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fa-solid fa-user-pen text-muted"></i></span>
+                                    <input asp-for="MerchantEditPeriodHours" class="form-control" placeholder="e.g. 24" />
+                                    <span class="input-group-text">hours</span>
+                                </div>
+                                <span asp-validation-for="MerchantEditPeriodHours" class="text-danger small"></span>
+                                <div class="form-text small">How long merchants can edit their offers before expiration.</div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4 opacity-25" />
+
+                        <h6 class="fw-bold text-dark mb-3">Background Service Status</h6>
+                        <div class="bg-light p-3 rounded-3 mb-4 border border-light-subtle">
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input p-2" type="checkbox" role="switch" asp-for="IsReservationCleanupActive">
+                                <label class="form-check-label fw-semibold ms-2" asp-for="IsReservationCleanupActive"></label>
+                                <p class="text-muted small mb-0 ms-2">When enabled, the system automatically purges abandoned or expired reservations.</p>
+                            </div>
+
+                            <div class="form-check form-switch">
+                                <input class="form-check-input p-2" type="checkbox" role="switch" asp-for="IsOfferExpirationActive">
+                                <label class="form-check-label fw-semibold ms-2" asp-for="IsOfferExpirationActive"></label>
+                                <p class="text-muted small mb-0 ms-2">When enabled, the system monitors and updates the status of offers past their end date.</p>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+                            <button type="reset" class="btn btn-outline-secondary px-4">Reset Form</button>
+                            <button type="submit" class="btn btn-primary px-5 fw-bold shadow-sm">
+                                <i class="fa-solid fa-cloud-arrow-up me-2"></i> Save & Sync to Cache
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="alert alert-info border-0 shadow-sm mt-4 d-flex align-items-center" role="alert">
+                <i class="fa-solid fa-circle-info fs-4 me-3"></i>
+                <div>
+                    <strong>Pro-tip:</strong> Changes saved here are immediately updated in the <strong>Redis Cache</strong> and will affect all new bookings across the platform instantly.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

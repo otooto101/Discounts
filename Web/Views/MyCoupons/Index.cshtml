@@ -1,0 +1,139 @@
+﻿@using Domain.Enums
+@model Web.Models.Coupons.MyCouponsViewModel
+
+@{
+    ViewData["Title"] = "My Coupons";
+}
+
+<div class="container mt-5 mb-5" style="max-width: 900px;">
+    <h3 class="fw-bold mb-4"><i class="fa-solid fa-tags me-2"></i> My Coupons</h3>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border border-success border-opacity-25 shadow-sm h-100 rounded-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-muted fw-bold small">Active</span>
+                        <i class="fa-regular fa-circle-check text-success"></i>
+                    </div>
+                    <h2 class="text-success fw-bold mb-0">@Model.ActiveCount</h2>
+                    <small class="text-muted">Ready to use</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border border-primary border-opacity-25 shadow-sm h-100 rounded-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-muted fw-bold small">Used</span>
+                        <i class="fa-solid fa-check-double text-primary"></i>
+                    </div>
+                    <h2 class="text-primary fw-bold mb-0">@Model.UsedCount</h2>
+                    <small class="text-muted">Already redeemed</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border border-danger border-opacity-25 shadow-sm h-100 rounded-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-muted fw-bold small">Expired</span>
+                        <i class="fa-regular fa-circle-xmark text-danger"></i>
+                    </div>
+                    <h2 class="text-danger fw-bold mb-0">@Model.ExpiredCount</h2>
+                    <small class="text-muted">No longer valid</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-light p-2 rounded-pill d-flex justify-content-between mb-4 shadow-sm">
+        <a href="/customer/coupons?tab=@CouponStatus.Active" class="btn rounded-pill w-100 fw-bold @(Model.CurrentTab == "active" ? "btn-white shadow-sm" : "text-muted")">
+            Active (@Model.ActiveCount)
+        </a>
+        <a href="/customer/coupons?tab=@CouponStatus.Redeemed" class="btn rounded-pill w-100 fw-bold @(Model.CurrentTab == "redeemed" ? "btn-white shadow-sm" : "text-muted")">
+            Used (@Model.UsedCount)
+        </a>
+        <a href="/customer/coupons?tab=@CouponStatus.Expired" class="btn rounded-pill w-100 fw-bold @(Model.CurrentTab == "expired" ? "btn-white shadow-sm" : "text-muted")">
+            Expired (@Model.ExpiredCount)
+        </a>
+    </div>
+
+    @if (!Model.Coupons.Items.Any())
+    {
+        <div class="text-center py-5 bg-light rounded-4 border-dashed">
+            <h5 class="text-muted fw-bold mt-2">No @Model.CurrentTab coupons found</h5>
+        </div>
+    }
+    else
+    {
+        <div class="d-flex flex-column gap-3">
+            @foreach (var coupon in Model.Coupons.Items)
+            {
+                // Dynamic styling based on the strictly-typed Enum
+                var badgeClass = coupon.Status == CouponStatus.Active ? "bg-success-subtle text-success border-success" :
+                coupon.Status == CouponStatus.Redeemed ? "bg-primary-subtle text-primary border-primary" :
+                "bg-danger-subtle text-danger border-danger";
+
+                <div class="card shadow-sm border-0 rounded-4">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <h5 class="fw-bold mb-0">@coupon.OfferTitle</h5>
+                            <span class="badge border @badgeClass rounded-pill px-3 py-2">
+                                <i class="fa-solid fa-circle small me-1" style="font-size: 0.5rem;"></i> @coupon.Status
+                            </span>
+                        </div>
+
+                        <div class="bg-light rounded-3 p-3 mb-4">
+                            <small class="text-muted d-block mb-1">Coupon Code</small>
+                            <h4 class="fw-bold mb-0 font-monospace tracking-widest">@coupon.Code</h4>
+                        </div>
+
+                        <div class="row text-muted small mb-4">
+                            <div class="col-6">
+                                <span class="d-block">Purchased</span>
+                                <span class="fw-bold text-dark">@coupon.PurchasedAt.ToString("MMM dd, yyyy")</span>
+                            </div>
+                            <div class="col-6">
+                                <span class="d-block">Expires</span>
+                                <span class="fw-bold text-dark">@coupon.ExpiryDate.ToString("MMM dd, yyyy")</span>
+                            </div>
+                        </div>
+
+                        <a asp-action="Details" asp-route-id="@coupon.CouponId" class="btn btn-outline-dark w-100 rounded-3 fw-bold py-2">
+                            View Full Ticket
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @if (Model.Coupons.TotalPages > 1)
+        {
+            <div class="d-flex justify-content-center mt-4">
+                <a href="/customer/coupons?tab=@Model.CurrentTab&pageNumber=@(Model.Coupons.PageNumber - 1)"
+                   class="btn btn-outline-secondary me-2 @(!Model.Coupons.HasPreviousPage ? "disabled" : "")">Previous</a>
+
+                <span class="align-self-center fw-bold mx-3 text-muted">Page @Model.Coupons.PageNumber of @Model.Coupons.TotalPages</span>
+
+                <a href="/customer/coupons?tab=@Model.CurrentTab&pageNumber=@(Model.Coupons.PageNumber + 1)"
+                   class="btn btn-outline-secondary ms-2 @(!Model.Coupons.HasNextPage ? "disabled" : "")">Next</a>
+            </div>
+        }
+    }
+</div>
+
+<style>
+    .btn-white {
+        background-color: white !important;
+        color: black !important;
+    }
+
+    .tracking-widest {
+        letter-spacing: 0.2rem;
+    }
+
+    .border-dashed {
+        border: 2px dashed #dee2e6 !important;
+    }
+</style>

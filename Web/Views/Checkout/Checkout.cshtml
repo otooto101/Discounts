@@ -1,0 +1,144 @@
+﻿@model Application.Common.Dtos.CheckoutSessionDto;
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="alert alert-warning text-center border-warning shadow-sm mb-4">
+                <h4 class="mb-0 fw-bold text-dark">
+                    <i class="fa-solid fa-stopwatch me-2"></i> Time Remaining:
+                    <span id="countdown" class="text-danger font-monospace">--:--</span>
+                </h4>
+                <small class="text-muted">Your discount is locked. Complete payment before time runs out.</small>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-7">
+                    <div class="card shadow-sm border-0 rounded-4">
+                        <div class="card-body p-4">
+                            <h5 class="fw-bold mb-4">Payment Details (TBC Mock)</h5>
+
+                            <form asp-controller="Checkout" asp-action="Purchase" asp-route-offerId="@Model.Offer.OfferId" method="post" asp-formhelper="true" id="paymentForm">
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Name on Card</label>
+                                    <input type="text" name="CardName" class="form-control form-control-lg" placeholder="e.g. OTO ..."
+                                           data-val="true"
+                                           data-val-required="Name on card is required.">
+                                    <span class="text-danger small fw-bold" data-valmsg-for="CardName" data-valmsg-replace="true"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Card Number</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light"><i class="fa-brands fa-cc-visa fs-5"></i></span>
+                                        <input type="text" name="CardNumber" class="form-control form-control-lg" placeholder="0000 0000 0000 0000" maxlength="19"
+                                               data-val="true"
+                                               data-val-required="Card number is required."
+                                               data-val-regex="Card number must be exactly 16 digits."
+                                               data-val-regex-pattern="^(\d{4}[ \-]?){3}\d{4}$">
+                                    </div>
+                                    <span class="text-danger small fw-bold" data-valmsg-for="CardNumber" data-valmsg-replace="true"></span>
+                                </div>
+
+                                <div class="row mb-4">
+                                    <div class="col-6">
+                                        <label class="form-label fw-semibold">Expiry Date</label>
+                                        <input type="text" name="ExpiryDate" class="form-control form-control-lg" placeholder="MM/YY" maxlength="5"
+                                               data-val="true"
+                                               data-val-required="Expiry date is required."
+                                               data-val-regex="Expiry must be in MM/YY format."
+                                               data-val-regex-pattern="^(0[1-9]|1[0-2])\/?([0-9]{2})$">
+                                        <span class="text-danger small fw-bold" data-valmsg-for="ExpiryDate" data-valmsg-replace="true"></span>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label fw-semibold">CVC</label>
+                                        <input type="password" name="Cvc" class="form-control form-control-lg" placeholder="123" maxlength="3"
+                                               data-val="true"
+                                               data-val-required="CVC is required."
+                                               data-val-regex="CVC must be exactly 3 digits."
+                                               data-val-regex-pattern="^\d{3}$">
+                                        <span class="text-danger small fw-bold" data-valmsg-for="Cvc" data-valmsg-replace="true"></span>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary btn-lg w-100 py-3 rounded-3 fw-bold shadow-sm">
+                                    Pay ₾@Model.Offer.DiscountedPrice Now
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-5">
+                    <div class="card shadow-sm border-0 rounded-4 bg-light">
+                        <div class="card-body p-4">
+                            <h5 class="fw-bold mb-4">Order Summary</h5>
+
+                            <div class="d-flex align-items-center mb-3">
+                                <img src="@Model.Offer.ImageUrl"
+                                     class="rounded-3 shadow-sm"
+                                     style="width: 70px; height: 70px; object-fit: cover;"
+                                     alt="@Model.Offer.Title"
+                                     onerror="this.onerror=null; this.src='/images/default-offer.jpg';">
+                                <div class="ms-3">
+                                    <h6 class="fw-bold mb-1">@Model.Offer.Title</h6>
+                                    <span class="badge bg-secondary">@Model.Offer.MerchantName</span>
+                                </div>
+                            </div>
+
+                            <hr />
+
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Original Price</span>
+                                <span class="text-decoration-line-through">₾@Model.Offer.OriginalPrice</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-3">
+                                <span class="text-muted">Discount</span>
+                                <span class="text-success">-@Model.Offer.DiscountPercentage%</span>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                                <span class="fw-bold fs-5">Total</span>
+                                <span class="display-6 fw-bold text-primary">₾@Model.Offer.DiscountedPrice</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            let timeLeft = @Model.ReservationSecondsLeft;
+            const timerElement = document.getElementById('countdown');
+
+            const countdownInterval = setInterval(() => {
+                if (timeLeft <= 0) {
+                    clearInterval(countdownInterval);
+                    timerElement.innerText = "00:00";
+
+                    const btn = document.querySelector('#paymentForm button[type="submit"]');
+                    btn.disabled = true;
+                    btn.innerText = "Time Expired";
+
+                    alert("Your 30-minute reservation has expired. The stock has been released.");
+                    window.location.href = '@Url.Action("Details", "Offer", new { id = Model.Offer.OfferId })';
+                    return;
+                }
+
+                const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+                const s = (Math.floor(timeLeft % 60)).toString().padStart(2, '0');
+
+                timerElement.innerText = `${m}:${s}`;
+                timeLeft--;
+            }, 1000);
+        });
+    </script>
+}

@@ -1,0 +1,137 @@
+﻿@model Web.Models.MerchantDashboardViewModel
+@{
+    ViewData["Title"] = "Merchant Dashboard";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Dashboard</h2>
+        <div class="btn-group">
+            <a asp-action="SalesHistory" class="btn btn-outline-primary">
+                <i class="bi bi-graph-up"></i> Sales History
+            </a>
+            <a asp-action="OfferManagement" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Offer Management
+            </a>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary mb-3 h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Total Offers</h5>
+                    <h2 class="display-4">@Model.Stats.TotalOffers</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success mb-3 h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Active</h5>
+                    <h2 class="display-4">@Model.Stats.ActiveOffers</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning mb-3 h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Pending</h5>
+                    <h2 class="display-4">@Model.Stats.PendingOffers</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-danger mb-3 h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Rejected</h5>
+                    <h2 class="display-4">@Model.Stats.RejectedOffers</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-white">
+            <h5 class="mb-0">Recent Offers</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Offer</th>
+                        <th>Price</th>
+                        <th>Availability</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var offer in Model.RecentOffers)
+                    {
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <img src="@offer.ImageUrl" alt="@offer.Title"
+                                         class="rounded me-3"
+                                         style="width: 50px; height: 50px; object-fit: cover;">
+                                    <div>
+                                        <div class="fw-bold">@offer.Title</div>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="d-flex flex-column">
+                                    <small class="text-muted text-decoration-line-through">
+                                        ₾@offer.OriginalPrice.ToString("0.00")
+                                    </small>
+                                    <span class="fw-bold text-success">
+                                        ₾@offer.DiscountedPrice.ToString("0.00")
+                                    </span>
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="small mb-1">
+                                    @offer.AvailableCoupons / @offer.TotalCoupons available
+                                </div>
+                                <div class="progress" style="height: 5px; width: 120px;">
+                                    @{
+                                        var percent = (double)offer.AvailableCoupons / offer.TotalCoupons * 100;
+                                        var colorClass = percent < 20 ? "bg-danger" : "bg-success";
+                                    }
+                                    <div class="progress-bar @colorClass" role="progressbar"
+                                         style="width: @percent%"></div>
+                                </div>
+                            </td>
+                            <td>
+                                @if (offer.Status == "Active")
+                                {
+                                    <span class="badge bg-success">Active</span>
+                                }
+                                else if (offer.Status == "Pending")
+                                {
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">@offer.Status</span>
+                                }
+                            </td>
+                            <td class="text-muted small">
+                                @offer.CreatedAt.ToString("MMM dd, yyyy")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (!Model.RecentOffers.Any())
+        {
+            <div class="p-4 text-center text-muted">
+                No offers found. <a asp-action="OfferManagement">Create your first offer!</a>
+            </div>
+        }
+    </div>
+</div>

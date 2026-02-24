@@ -1,0 +1,199 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Admin Portal</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/formhelper/formhelper.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-link {
+            font-weight: 500;
+            color: #4b5563 !important;
+            padding: 0.5rem 1rem !important;
+            border-radius: 0.5rem;
+            transition: all 0.2s ease-in-out;
+        }
+
+            .nav-link:hover {
+                background-color: #f3f4f6;
+                color: #111827 !important;
+            }
+
+            /* Highlights the current active tab */
+            .nav-link.active {
+                background-color: #e0e7ff;
+                color: #3730a3 !important;
+            }
+
+        /* Enable Hover for Bootstrap Dropdowns on Desktop */
+        @@media (min-width: 992px) {
+            .nav-item.dropdown:hover .dropdown-menu {
+                display: block;
+                margin-top: 0;
+            }
+        }
+
+        .dropdown-menu {
+            border-radius: 0.75rem;
+            border: none;
+            padding: 0.5rem;
+        }
+
+        .dropdown-item {
+            font-weight: 500;
+            color: #4b5563;
+            padding: 0.6rem 1rem;
+            border-radius: 0.5rem;
+            transition: all 0.2s;
+        }
+
+            .dropdown-item:hover {
+                background-color: #f3f4f6;
+                color: #111827;
+            }
+
+            .dropdown-item.active {
+                background-color: #e0e7ff;
+                color: #3730a3 !important;
+            }
+
+        .dropdown-toggle::after {
+            vertical-align: middle;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-white bg-white shadow-sm py-3 mb-4 border-bottom">
+            <div class="container-fluid px-4">
+
+                <a class="navbar-brand text-dark d-flex align-items-center gap-2 me-4" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                    <div class="bg-dark text-white rounded p-2 d-flex align-items-center justify-content-center" style="width: 35px; height: 35px;">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    Admin Portal
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNavbar" aria-controls="adminNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="adminNavbar">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1">
+
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Dashboard" ? "active" : "")"
+                               asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                                <i class="fa-solid fa-chart-pie me-1 opacity-75"></i> Dashboard
+                            </a>
+                        </li>
+
+                        <li class="nav-item dropdown">
+                            @{
+                                var userControllers = new[] { "Merchants", "Customers", "Users" };
+                                var isUserActive = userControllers.Contains(ViewContext.RouteData.Values["Controller"]?.ToString());
+                            }
+                            <a class="nav-link dropdown-toggle @(isUserActive ? "active" : "")" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="fa-solid fa-users-gear me-1 opacity-75"></i> User Management
+                            </a>
+                            <ul class="dropdown-menu shadow-lg border-0">
+                                <li>
+                                    <a class="dropdown-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Merchants" ? "active" : "")"
+                                       asp-area="Admin" asp-controller="Merchants" asp-action="Index">
+                                        <i class="fa-solid fa-shop me-2 opacity-50"></i> Merchants
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Customers" ? "active" : "")"
+                                       asp-area="Admin" asp-controller="Customers" asp-action="Index">
+                                        <i class="fa-solid fa-user me-2 opacity-50"></i> Customers
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        <li class="nav-item dropdown">
+                            @{
+                                var catalogControllers = new[] { "Categories" };
+                                var isCatalogActive = catalogControllers.Contains(ViewContext.RouteData.Values["Controller"]?.ToString());
+                            }
+                            <a class="nav-link dropdown-toggle @(isCatalogActive ? "active" : "")" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="fa-solid fa-layer-group me-1 opacity-75"></i> Catalog
+                            </a>
+                            <ul class="dropdown-menu shadow-lg border-0">
+                                <li>
+                                    <a class="dropdown-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Categories" ? "active" : "")"
+                                       asp-area="Admin" asp-controller="Categories" asp-action="Index">
+                                        <i class="fa-solid fa-tags me-2 opacity-50"></i> Categories
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Moderation" ? "active" : "")"
+                               asp-area="Admin" asp-controller="Moderation" asp-action="Index">
+                                <i class="fa-solid fa-gavel me-1 opacity-75"></i> Moderation
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Settings" ? "active" : "")"
+                               asp-area="Admin" asp-controller="Settings" asp-action="Index">
+                                <i class="fa-solid fa-sliders me-1 opacity-75"></i> Settings
+                            </a>
+                        </li>
+
+                    </ul>
+
+                    <div class="d-flex align-items-center">
+                        <div class="dropdown">
+                            <a class="btn btn-light dropdown-toggle rounded-pill border shadow-sm px-3 fw-semibold text-muted" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fa-solid fa-circle-user text-primary me-2 fs-5 align-middle"></i> Admin User
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end mt-2 shadow-lg border-0">
+                                <li>
+                                    <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" id="logoutForm">
+                                        <button type="submit" class="dropdown-item text-danger py-2 fw-semibold">
+                                            <i class="fa-solid fa-power-off me-2"></i> Logout
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main" class="pb-5">
+        <div class="container-fluid px-4">
+            @RenderBody()
+        </div>
+    </main>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/formhelper/formhelper.bundle.min.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

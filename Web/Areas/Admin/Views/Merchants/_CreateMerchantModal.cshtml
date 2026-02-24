@@ -1,0 +1,56 @@
+﻿@using Web.Areas.Admin.Models
+@model CreateMerchantInputModel
+
+<div class="modal fade" id="createMerchantModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-primary text-white py-3">
+                <h5 class="modal-title fw-bold">
+                    <i class="fa-solid fa-user-plus me-2"></i>Add New Merchant
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <form asp-area="Admin" asp-controller="Merchants" asp-action="Create"
+                  method="post" asp-formhelper="true" asp-callback="afterCreate">
+
+                <div class="modal-body p-4">
+                    <p class="text-muted small mb-4">Fill in the details below to create a new merchant account and domain profile.</p>
+
+                    <div class="form-floating mb-3">
+                        <input asp-for="Email" class="form-control" placeholder="name@example.com" />
+                        <label asp-for="Email">Login Email Address</label>
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-floating mb-4">
+                        <input asp-for="Password" class="form-control" placeholder="Password" />
+                        <label asp-for="Password">Initial Password</label>
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <hr class="text-muted opacity-25 mb-4" />
+
+                    <div class="form-floating mb-3">
+                        <input asp-for="CompanyName" class="form-control" placeholder="Acme Corp" />
+                        <label asp-for="CompanyName">Company Name</label>
+                        <span asp-validation-for="CompanyName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input asp-for="ContactEmail" class="form-control" placeholder="info@acme.com" />
+                        <label asp-for="ContactEmail">Public Contact Email</label>
+                        <span asp-validation-for="ContactEmail" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="modal-footer bg-light border-0 py-3">
+                    <button type="button" class="btn btn-link text-secondary text-decoration-none fw-semibold" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary px-4 shadow-sm fw-bold">
+                        Create Merchant
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

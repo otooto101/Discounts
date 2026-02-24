@@ -1,0 +1,56 @@
+﻿@using Web.Areas.Admin.Models
+@model UpdateCustomerInputModel
+
+<div class="modal fade" id="updateCustomerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-info text-white py-3">
+                <h5 class="modal-title fw-bold"><i class="fa-solid fa-pen-to-square me-2"></i>Edit Customer Profile</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <form asp-area="Admin" asp-controller="Customers" asp-action="Update"
+                  method="post" asp-formhelper="true" asp-callback="afterUpdate">
+
+                <input type="hidden" asp-for="CustomerId" id="edit-id" />
+
+                <div class="modal-body p-4">
+                    <p class="text-muted small mb-4">Update the customer's profile information, login email, or reset their password below.</p>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6 form-floating">
+                            <input asp-for="FirstName" class="form-control" id="edit-firstname" placeholder="First Name" />
+                            <label asp-for="FirstName" class="ms-2">First Name</label>
+                            <span asp-validation-for="FirstName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 form-floating">
+                            <input asp-for="LastName" class="form-control" id="edit-lastname" placeholder="Last Name" />
+                            <label asp-for="LastName" class="ms-2">Last Name</label>
+                            <span asp-validation-for="LastName" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input asp-for="Email" class="form-control" id="edit-email" placeholder="Email Address" />
+                        <label asp-for="Email" class="ms-2">Login Email Address</label>
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="bg-light p-3 rounded-3 mt-4">
+                        <h6 class="fw-bold text-dark small text-uppercase mb-2">Security</h6>
+                        <div class="form-floating">
+                            <input asp-for="Password" class="form-control" placeholder="New Password" />
+                            <label asp-for="Password">New Password (Leave blank to keep current)</label>
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer bg-light border-0">
+                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-info px-4 text-white fw-semibold">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

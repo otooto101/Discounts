@@ -1,0 +1,96 @@
+﻿@model Application.Common.Dtos.OfferDetailsDto
+
+<div class="container mt-5 mb-5">
+    <div class="row g-5">
+        @* --- LEFT: IMAGE SECTION --- *@
+        <div class="col-md-6">
+            <div class="position-relative">
+                @* FIXED: Added a wrapper with a defined aspect ratio.
+                   'object-fit: cover' ensures the image fills the space without stretching.
+                *@
+                <div class="rounded-4 overflow-hidden shadow-sm bg-light" style="aspect-ratio: 4/3;">
+                    <img src="@Model.ImageUrl"
+                         class="w-100 h-100 object-fit-cover @(Model.AvailableCoupons <= 0 ? "opacity-50 grayscale" : "")"
+                         alt="@Model.Title"
+                         onerror="this.onerror=null; this.src='/images/default-offer.jpg';">
+                </div>
+
+                @if (Model.AvailableCoupons <= 0)
+                {
+                    <div class="position-absolute top-50 start-50 translate-middle">
+                        <span class="badge bg-danger fs-4 px-4 py-2 shadow-sm text-uppercase">Sold Out</span>
+                    </div>
+                }
+            </div>
+        </div>
+
+        @* --- RIGHT: CONTENT SECTION --- *@
+        <div class="col-md-6">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item text-muted">@Model.CategoryName</li>
+                    <li class="breadcrumb-item active fw-semibold text-primary">@Model.MerchantName</li>
+                </ol>
+            </nav>
+
+            <h1 class="display-6 fw-bold">@Model.Title</h1>
+            <p class="text-muted fs-5">@Model.Description</p>
+
+            <div class="d-flex align-items-center gap-3 my-4">
+                <span class="display-5 fw-bold text-primary">₾@Model.DiscountedPrice</span>
+                <span class="h3 text-muted text-decoration-line-through">₾@Model.OriginalPrice</span>
+                <span class="badge bg-success fs-6">@Model.DiscountPercentage% OFF</span>
+            </div>
+
+            <div class="card bg-light border-0 rounded-4 mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted fw-medium">Availability:</span>
+                        <span class="fw-bold @(Model.AvailableCoupons <= 5 && Model.AvailableCoupons > 0 ? "text-warning" : Model.AvailableCoupons <= 0 ? "text-danger" : "text-success")">
+                            @if (Model.AvailableCoupons > 0)
+                            {
+                                <span>@Model.AvailableCoupons Coupons Left</span>
+                            }
+                            else
+                            {
+                                <span>Sold Out</span>
+                            }
+                        </span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted fw-medium">Offer Valid Until:</span>
+                        <span class="fw-bold text-dark">@Model.EndDate.ToString("MMMM dd, yyyy")</span>
+                    </div>
+                </div>
+            </div>
+
+            @* --- ACTION BUTTON --- *@
+            @if (Model.AvailableCoupons > 0)
+            {
+                <form asp-controller="Checkout" asp-action="Reserve" asp-route-offerId="@Model.OfferId" method="post" asp-formhelper="true">
+                    <button type="submit" class="btn btn-dark btn-lg w-100 py-3 rounded-3 fw-bold shadow-sm">
+                        <i class="bi bi-cart-plus me-2"></i> Reserve This Deal
+                    </button>
+                </form>
+            }
+            else
+            {
+                <button disabled class="btn btn-secondary btn-lg w-100 py-3 rounded-3 fw-bold shadow-sm text-uppercase">
+                    Sold Out
+                </button>
+                <p class="text-center text-muted small mt-3">This offer has reached its limit and is no longer available for reservation.</p>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .grayscale {
+        filter: grayscale(100%);
+    }
+    /* Critical for fixing the "ugly" stretching */
+    .object-fit-cover {
+        object-fit: cover;
+        object-position: center;
+    }
+</style>

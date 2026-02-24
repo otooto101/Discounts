@@ -1,0 +1,188 @@
+﻿@model Web.Areas.Admin.Models.AdminDashboardViewModel
+@using Domain.Enums
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container-fluid py-4">
+    <div class="mb-4">
+        <h2 class="fw-bold">Admin Dashboard</h2>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100 rounded-4 p-3">
+                <div class="card-body p-1">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted small fw-semibold">Total Users</span>
+                        <i class="fa-solid fa-user-group text-secondary opacity-50"></i>
+                    </div>
+                    <div class="mt-3">
+                        <h2 class="fw-bold mb-1">@Model.UserStats.TotalUsers</h2>
+                        <span class="text-muted small">@Model.UserStats.TotalMerchants merchants, @Model.UserStats.TotalCustomers customers</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100 rounded-4 p-3">
+                <div class="card-body p-1">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted small fw-semibold">Total Discounts</span>
+                        <i class="fa-solid fa-tags text-secondary opacity-50"></i>
+                    </div>
+                    <div class="mt-3">
+                        <h2 class="fw-bold mb-1">@Model.OfferStats.TotalOffers</h2>
+                        <span class="text-muted small">All discount offers</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100 rounded-4 p-3">
+                <div class="card-body p-1">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted small fw-semibold">Approved</span>
+                        <i class="fa-regular fa-circle-check text-success"></i>
+                    </div>
+                    <div class="mt-3">
+                        <h2 class="fw-bold text-success mb-1">@Model.OfferStats.ApprovedOffers</h2>
+                        <span class="text-muted small">Active on the site</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100 rounded-4 p-3">
+                <div class="card-body p-1">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted small fw-semibold">Pending</span>
+                        <i class="fa-regular fa-clock text-warning"></i>
+                    </div>
+                    <div class="mt-3">
+                        <h2 class="fw-bold text-warning mb-1">@Model.OfferStats.PendingOffers</h2>
+                        <span class="text-muted small">Awaiting approval</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
+            <h5 class="fw-bold mb-0">Recent Discounts</h5>
+        </div>
+        <div class="card-body p-4">
+
+            @if (Model.RecentOffers.Any())
+            {
+                <div class="d-flex flex-column">
+                    @foreach (var offer in Model.RecentOffers)
+                    {
+                        <div class="d-flex justify-content-between align-items-center border-bottom py-3 offer-row px-2 rounded transition-all">
+
+                            <a asp-area="Admin" asp-controller="Moderation" asp-action="Details" asp-route-id="@offer.OfferId" class="d-flex align-items-center gap-3 text-decoration-none w-100">
+                                <img src="@(string.IsNullOrEmpty(offer.ImageUrl) ? "/images/default-offer.jpg" : offer.ImageUrl)"
+                                     class="rounded me-3 shadow-sm border"
+                                     style="width: 50px; height: 50px; object-fit: cover;"
+                                     alt="@offer.Title"
+                                     onerror="this.src='/images/default-offer.jpg'">
+
+                                <div>
+                                    <h6 class="mb-1 fw-bold text-dark offer-title">@offer.Title</h6>
+                                    <small class="text-muted">@offer.MerchantName</small>
+                                </div>
+                            </a>
+
+                            <div class="flex-shrink-0 ms-3">
+                                @switch (offer.Status)
+                                {
+                                    case OfferStatus.Active:
+                                        <span class="badge bg-success-soft text-success rounded-pill px-3 py-2 fw-normal">approved</span>
+                                        break;
+                                    case OfferStatus.Pending:
+                                        <span class="badge bg-warning-soft text-warning rounded-pill px-3 py-2 fw-normal">pending</span>
+                                        break;
+                                    case OfferStatus.Rejected:
+                                        <span class="badge bg-danger-soft text-danger rounded-pill px-3 py-2 fw-normal">rejected</span>
+                                        break;
+                                    case OfferStatus.Expired:
+                                    case OfferStatus.SoldOut:
+                                        <span class="badge bg-secondary-soft text-secondary rounded-pill px-3 py-2 fw-normal">@offer.Status.ToString().ToLower()</span>
+                                        break;
+                                    default:
+                                        <span class="badge bg-light text-dark rounded-pill px-3 py-2 fw-normal">@offer.Status.ToString().ToLower()</span>
+                                        break;
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5 text-muted">
+                    <i class="fa-solid fa-box-open fa-3x mb-3 opacity-25"></i>
+                    <p>No recent discounts found in the system.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Status Colors */
+    .bg-success-soft {
+        background-color: #d1fae5;
+    }
+
+    .text-success {
+        color: #059669 !important;
+    }
+
+    .bg-warning-soft {
+        background-color: #ffedd5;
+    }
+
+    .text-warning {
+        color: #d97706 !important;
+    }
+
+    .bg-danger-soft {
+        background-color: #fee2e2;
+    }
+
+    .text-danger {
+        color: #dc2626 !important;
+    }
+
+    .bg-secondary-soft {
+        background-color: #f3f4f6;
+    }
+
+    .text-secondary {
+        color: #6b7280 !important;
+    }
+
+    .border-bottom:last-child {
+        border-bottom: none !important;
+    }
+
+    /* Hover Effects for the clickable rows */
+    .transition-all {
+        transition: all 0.2s ease-in-out;
+    }
+
+    .offer-row:hover {
+        background-color: #f8f9fa;
+        transform: translateX(4px);
+    }
+
+        .offer-row:hover .offer-title {
+            color: #0d6efd !important; /* Turns title blue on hover */
+        }
+</style>

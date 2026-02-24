@@ -1,0 +1,158 @@
+﻿@using Web.Extensions
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - DiscountsApp</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Web.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/formhelper/formhelper.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .navbar {
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+        }
+
+        .btn-pill {
+            border-radius: 50px;
+            padding-left: 1.5rem;
+            padding-right: 1.5rem;
+        }
+
+        .dropdown-menu {
+            border-radius: 12px;
+            border: 1px solid #eaeaea;
+        }
+
+        .dropdown-item {
+            padding: 0.5rem 1.25rem;
+            font-weight: 500;
+        }
+
+            .dropdown-item:hover {
+                background-color: #f8f9fa;
+            }
+    </style>
+</head>
+<body class="bg-light">
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm mb-4">
+            <div class="container">
+                <a class="navbar-brand fw-bold text-primary fs-4" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="fa-solid fa-tags me-2"></i>DiscountsApp
+                </a>
+
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1 ms-lg-4 gap-2">
+                        <li class="nav-item">
+                            <a class="nav-link text-secondary fw-semibold" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+
+                        @if (!User.Identity!.IsAuthenticated || User.IsInRole(nameof(Domain.Enums.UserRole.Customer)))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark fw-bold" asp-area="" asp-controller="Offer" asp-action="Browse">
+                                    <i class="fa-solid fa-magnifying-glass me-1 text-muted"></i> Browse Offers
+                                </a>
+                            </li>
+                        }
+                    </ul>
+
+                    <ul class="navbar-nav align-items-center gap-3">
+                        @if (User.Identity != null && User.Identity.IsAuthenticated)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-dark fw-semibold d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 35px; height: 35px;">
+                                        <i class="fa-solid fa-user"></i>
+                                    </div>
+                                    @User.GetFullName()
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-2" aria-labelledby="userDropdown">
+
+                                    @if (User.IsInRole(nameof(Domain.Enums.UserRole.Admin)))
+                                    {
+                                        <li>
+                                            <a class="dropdown-item text-primary" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                                                <i class="fa-solid fa-chart-line me-2 w-20px text-center"></i> Admin Dashboard
+                                            </a>
+                                        </li>
+                                    }
+                                    else if (User.IsInRole(nameof(Domain.Enums.UserRole.Merchant)))
+                                    {
+                                        <li>
+                                            <a class="dropdown-item text-primary" asp-area="Merchant" asp-controller="Dashboard" asp-action="Index">
+                                                <i class="fa-solid fa-store me-2 w-20px text-center"></i> Merchant Dashboard
+                                            </a>
+                                        </li>
+                                    }
+                                    else if (User.IsInRole(nameof(Domain.Enums.UserRole.Customer)))
+                                    {
+                                        <li>
+                                            <a class="dropdown-item text-success" asp-area="" asp-controller="MyCoupons" asp-action="Index">
+                                                <i class="fa-solid fa-ticket-alt me-2 w-20px text-center"></i> My Coupons
+                                            </a>
+                                        </li>
+                                    }
+
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                                            <button type="submit" class="dropdown-item text-danger">
+                                                <i class="fa-solid fa-arrow-right-from-bracket me-2 w-20px text-center"></i> Logout
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link fw-semibold text-dark" asp-area="" asp-controller="Account" asp-action="Login">Log in</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="btn btn-primary btn-pill fw-semibold shadow-sm" asp-area="" asp-controller="Account" asp-action="Register">Get Started</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container min-vh-100">
+        <main role="main" class="pb-5">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted bg-white py-4 mt-auto">
+        <div class="container d-flex justify-content-between align-items-center">
+            <span>&copy; 2026 - DiscountsApp</span>
+            <a class="text-decoration-none text-muted" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy Policy</a>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="/formhelper/formhelper.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

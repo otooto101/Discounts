@@ -1,0 +1,131 @@
+﻿@model Web.Models.Offers.ActiveOffersDashboardViewModel
+
+@{
+    ViewData["Title"] = "Discover Amazing Discounts";
+    var selectedCategory = ViewBag.SelectedCategory as string;
+}
+
+<style>
+    .empty-state-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 400px;
+        width: 100%;
+        text-align: center;
+    }
+
+    /* Standardizes the image cropping */
+    .object-fit-cover {
+        object-fit: cover;
+        object-position: center;
+    }
+
+    .description-truncate {
+        display: -webkit-box !important;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-height: 4.5em;
+        line-height: 1.5em;
+    }
+</style>
+
+<div class="text-center mt-5 mb-5">
+    <h1 class="display-5 fw-bold">Discover Amazing Discounts</h1>
+    <p class="text-muted fs-5">Save money on restaurants, tourism, entertainment and more!</p>
+</div>
+
+@* --- CATEGORY FILTERS --- *@
+<div class="d-flex flex-wrap justify-content-center gap-2 mb-5">
+    <a asp-action="Index" asp-route-category=""
+       class="btn rounded-pill px-4 py-2 @(string.IsNullOrEmpty(selectedCategory) || selectedCategory == "All Categories" ? "btn-dark" : "btn-light border")">
+        All Categories
+    </a>
+
+    @foreach (var category in Model.Categories)
+    {
+        <a asp-action="Index" asp-route-category="@category.Name"
+           class="btn rounded-pill px-4 py-2 @(selectedCategory == category.Name ? "btn-dark" : "btn-light border")">
+            @category.Name
+        </a>
+    }
+</div>
+
+<div class="row g-4 mb-5">
+    @if (!Model.Offers.Any())
+    {
+        <div class="col-12">
+            <div class="empty-state-container">
+                <h3 class="text-muted fw-light">No active offers found in this category.</h3>
+                <p class="text-secondary">Try selecting a different category or browse all discounts.</p>
+                <a asp-action="Index" asp-route-category="" class="btn btn-outline-dark rounded-pill px-4 mt-3">
+                    Clear Filters
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        @foreach (var offer in Model.Offers)
+        {
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden">
+
+                    @* --- IMAGE SECTION --- *@
+                    <div class="position-relative">
+                        <div class="ratio ratio-16x9 bg-light">
+                            <img src="@offer.ImageUrl"
+                                 class="card-img-top object-fit-cover"
+                                 alt="@offer.Title"
+                                 onerror="this.onerror=null; this.src='/images/default-offer.jpg';">
+                        </div>
+
+                        @if (offer.AvailableCoupons <= 0)
+                        {
+                            <div class="position-absolute top-0 end-0 m-3">
+                                <span class="badge bg-danger shadow-sm">SOLD OUT</span>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="card-body p-4 d-flex flex-column">
+                        <span class="badge bg-secondary-subtle text-secondary border mb-2 align-self-start">@offer.CategoryName</span>
+                        <h5 class="card-title fw-bold">@offer.Title</h5>
+
+                        @* Applied the truncate class here *@
+                        <p class="card-text text-muted small description-truncate">@offer.Description</p>
+
+                        <div class="d-flex align-items-baseline gap-2 mt-auto">
+                            <span class="h4 fw-bold text-primary">₾@offer.DiscountedPrice</span>
+                            <span class="text-muted text-decoration-line-through small">₾@offer.OriginalPrice</span>
+                            <span class="badge bg-success-subtle text-success">@offer.DiscountPercentage% OFF</span>
+                        </div>
+
+                        <div class="mt-3">
+                            <a asp-controller="Offer"
+                               asp-action="Details"
+                               asp-route-id="@offer.OfferId"
+                               class="btn btn-dark w-100 rounded-3 fw-bold">
+                                View Details
+                            </a>
+
+                            <p class="small text-center mt-2 mb-0">
+                                @if (offer.AvailableCoupons > 0)
+                                {
+                                    <span class="text-muted">@offer.AvailableCoupons coupons left</span>
+                                }
+                                else
+                                {
+                                    <span class="text-danger fw-bold">Sold Out</span>
+                                }
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>

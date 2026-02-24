@@ -1,0 +1,174 @@
+﻿@using Application.Common.Models
+@using Application.Features.Merchants.Queries.GetMerchantOffers
+@model Web.Areas.Merchant.Models.MerchantOffersViewModel
+
+@{
+    ViewData["Title"] = "My Offers";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">My Discount Offers</h1>
+            <p class="text-muted small">Manage and track the performance of your active and pending deals.</p>
+        </div>
+        <a asp-action="Create" class="btn btn-primary shadow-sm">
+            <i class="fas fa-plus fa-sm text-white-50 me-2"></i>Create New Offer
+        </a>
+    </div>
+
+    @* Filters Section *@
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label small fw-bold">Search</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0">
+                            <i class="fas fa-search text-muted"></i>
+                        </span>
+                        <input type="text" name="SearchTerm" class="form-control border-start-0"
+                               placeholder="Search title or description..."
+                               value="@Model.Filters.SearchTerm">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold">Status</label>
+                    <select name="Status" class="form-select">
+                        <option value="">All Statuses</option>
+                        <option value="Active" selected="@(Model.Filters.Status == "Active")">Active</option>
+                        <option value="Pending" selected="@(Model.Filters.Status == "Pending")">Pending</option>
+                        <option value="Rejected" selected="@(Model.Filters.Status == "Rejected")">Rejected</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-dark w-100">Filter</button>
+                </div>
+                <div class="col-md-2">
+                    <a asp-action="Index" class="btn btn-outline-secondary w-100">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @* Table Section *@
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light text-secondary small text-uppercase fw-bold">
+                    <tr>
+                        <th class="ps-4">Offer Details</th>
+                        <th>Category</th>
+                        <th>Pricing</th>
+                        <th>Inventory</th>
+                        <th>Status</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @* Fixed: Using .Count > 0 to avoid the RuntimeBinderException *@
+                    @if (Model.Offers.Items.Count > 0)
+                    {
+                        @foreach (var offer in Model.Offers.Items)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <img src="@offer.ImageUrl" class="rounded shadow-sm me-3"
+                                             style="width: 50px; height: 50px; object-fit: cover;"
+                                             onerror="this.src='/images/default-offer.jpg'">
+                                        <div>
+                                            <div class="fw-bold text-dark">@offer.Title</div>
+                                            <div class="text-muted small">Created @offer.CreatedAt.ToString("MMM dd, yyyy")</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="badge bg-light text-dark border">@offer.CategoryName</span></td>
+                                <td>
+                                    <div class="fw-bold text-primary">₾@offer.DiscountedPrice</div>
+                                    <div class="text-muted small text-decoration-line-through">₾@offer.OriginalPrice</div>
+                                </td>
+                                <td>
+                                    <div class="progress" style="height: 6px; width: 100px;">
+                                        @{
+                                            var stockPercent = (offer.AvailableStock > 0) ? 100 : 0;
+                                        }
+                                        <div class="progress-bar @(offer.AvailableStock < 5 ? "bg-danger" : "bg-success")"
+                                             style="width: @stockPercent%"></div>
+                                    </div>
+                                    <small class="text-muted">@offer.AvailableStock items left</small>
+                                </td>
+                                <td>
+                                    @switch (offer.Status)
+                                    {
+                                        case "Active":
+                                            <span class="badge bg-success-soft text-success">Active</span>
+                                            break;
+                                        case "Pending":
+
+                                            <span class="badge bg-warning-soft text-warning">Pending</span>
+                                            break;
+                                        case "Rejected":
+
+                                            <span class="badge bg-danger-soft text-danger">Rejected</span>
+                                            break;
+                                    }
+                                </td>
+                                <td class="text-end pe-4">
+                                    @* Strictly only View Details *@
+                                    <a asp-action="Details" asp-route-id="@offer.OfferId" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                        View Details
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <p>No offers found matching your filters.</p>
+                                <a asp-action="Create" class="btn btn-sm btn-primary">Create Your First Offer</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @* Pagination *@
+        @if (Model.Offers.TotalPages > 1)
+        {
+            <div class="card-footer bg-white border-top-0 py-3">
+                <nav class="d-flex justify-content-between align-items-center">
+                    <div class="small text-muted">Page @Model.Offers.PageNumber of @Model.Offers.TotalPages</div>
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item @(!Model.Offers.HasPreviousPage ? "disabled" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-pageNumber="@(Model.Offers.PageNumber - 1)" asp-route-searchTerm="@Model.Filters.SearchTerm" asp-route-status="@Model.Filters.Status">Previous</a>
+                        </li>
+                        <li class="page-item @(!Model.Offers.HasNextPage ? "disabled" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-pageNumber="@(Model.Offers.PageNumber + 1)" asp-route-searchTerm="@Model.Filters.SearchTerm" asp-route-status="@Model.Filters.Status">Next</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    .bg-success-soft {
+        background-color: #e8fadf;
+        color: #28a745;
+    }
+
+    .bg-warning-soft {
+        background-color: #fff4e1;
+        color: #ffc107;
+    }
+
+    .bg-danger-soft {
+        background-color: #ffe8e8;
+        color: #dc3545;
+    }
+</style>

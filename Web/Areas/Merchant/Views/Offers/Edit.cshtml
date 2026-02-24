@@ -1,0 +1,140 @@
+﻿@using Application.Common.Helpers
+@using System.Globalization
+@model Web.Areas.Merchant.Models.EditOfferViewModel
+
+@{
+    ViewData["Title"] = "Edit Offer";
+}
+
+<div class="row justify-content-center mt-5 mb-5">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-primary text-white text-center py-3">
+                <h3 class="font-weight-light mb-0"><i class="fa-solid fa-pen-to-square me-2"></i>Edit Offer</h3>
+            </div>
+            <div class="card-body p-4 p-md-5">
+
+                <form id="editOfferForm" asp-area="Merchant" asp-controller="Offers" asp-action="Edit" asp-route-id="@Model.OfferId"
+                      method="post" enctype="multipart/form-data" asp-formhelper="true">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" asp-for="OfferId" />
+                    <input type="hidden" asp-for="ExistingImageFile" />
+
+                    <input type="hidden" name="OriginalPrice" value="@Model.OriginalPrice.ToString(CultureInfo.InvariantCulture)" />
+                    <input type="hidden" name="DiscountedPrice" value="@Model.DiscountedPrice.ToString(CultureInfo.InvariantCulture)" />
+                    <input type="hidden" name="StartDate" value="@Model.StartDate.ToString("yyyy-MM-dd")" />
+
+                    <h6 class="text-muted text-uppercase small fw-bold mb-3">General Information</h6>
+
+                    <div class="form-floating mb-3">
+                        <input asp-for="Title" class="form-control" placeholder="Offer Title" />
+                        <label asp-for="Title"></label>
+                        <span asp-validation-for="Title" class="text-danger small fw-bold"></span>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <textarea asp-for="Description" class="form-control" style="height: 100px" placeholder="Description"></textarea>
+                        <label asp-for="Description"></label>
+                        <span asp-validation-for="Description" class="text-danger small fw-bold"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <select asp-for="CategoryId" asp-items="@(ViewData["CategoryList"] as List<SelectListItem>)" class="form-select">
+                                    <option value="">Select Category</option>
+                                </select>
+                                <label asp-for="CategoryId">Category</label>
+                                <span asp-validation-for="CategoryId" class="text-danger small fw-bold"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <input asp-for="Stock" class="form-control" placeholder="Stock" />
+                                <label asp-for="Stock"></label>
+                                <span asp-validation-for="Stock" class="text-danger small fw-bold"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4 opacity-50" />
+                    <h6 class="text-muted text-uppercase small fw-bold mb-3">Pricing & Dates (Read-Only)</h6>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <div class="form-floating">
+                                <input class="form-control bg-light" value="@Model.OriginalPrice.ToString("F2")" disabled />
+                                <label>Original (₾)</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-floating">
+                                <input class="form-control bg-light" value="@Model.DiscountedPrice.ToString("F2")" disabled />
+                                <label>Discounted (₾)</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-floating">
+                                <input type="text" class="form-control bg-light" value="@Model.StartDate.ToString("MM/dd/yyyy")" disabled />
+                                <label>Start Date</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input asp-for="EndDate" type="date" class="form-control" value="@Model.EndDate.ToString("yyyy-MM-dd")" />
+                        <label asp-for="EndDate">End Date</label>
+                        <span asp-validation-for="EndDate" class="text-danger small fw-bold"></span>
+                    </div>
+
+                    <hr class="my-4 opacity-50" />
+                    <h6 class="text-muted text-uppercase small fw-bold mb-3">Visuals</h6>
+
+                    <div class="d-flex align-items-center mb-4 p-3 bg-light rounded-3 border">
+                        <div class="me-4 text-center">
+                            <img id="offerImagePreview" src="@AssetHelper.GetImageUrl(Model.ExistingImageFile)"
+                                 class="rounded shadow-sm border bg-white"
+                                 style="width: 80px; height: 80px; object-fit: cover;"
+                                 alt="Current"
+                                 onerror="this.onerror=null; this.src='/images/default-offer.jpg';" />
+                            <div class="small text-muted mt-2 fw-semibold">Preview</div>
+                        </div>
+                        <div class="flex-grow-1">
+                            <label asp-for="NewImage" class="form-label fw-semibold">Update Image (Optional)</label>
+                            <input asp-for="NewImage" class="form-control form-control-lg" type="file" accept="image/*" onchange="previewNewImage(event)" />
+                            <span asp-validation-for="NewImage" class="text-danger small fw-bold"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 mt-5">
+                        <button type="submit" class="btn btn-primary btn-lg py-3 rounded-3 fw-bold shadow-sm">
+                            Update Offer
+                        </button>
+                        <a asp-action="Details" asp-route-id="@Model.OfferId" class="btn btn-outline-secondary py-2 fw-bold mt-2">
+                            Cancel & Go Back
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        function previewNewImage(event) {
+            var input = event.target;
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('offerImagePreview').src = e.target.result;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}
